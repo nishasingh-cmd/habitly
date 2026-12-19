@@ -191,3 +191,74 @@ button.delete:hover {
 .empty {
   color: var(--gray);
 }
+
+.chart-card {
+  background: var(--white);
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  margin-bottom: 32px;
+}
+
+.chart {
+  display: flex;
+  gap: 8px;
+}
+
+.bar-box {
+  flex: 1;
+  text-align: center;
+}
+
+.bar-track {
+  height: 120px;
+  background: var(--bg);
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bar {
+  width: 100%;
+  background: #99F6E4;
+}
+
+.bar-percent,
+.bar-label {
+  font-size: 12px;
+  color: var(--gray);
+  margin: 8px 0;
+}
+
+.bar-box.today .bar {
+  background: var(--teal);
+}
+
+.bar-box.today .bar-label {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-btn {
+  background: var(--white);
+  color: var(--navy);
+  border: 1px solid #CBD5E1;
+}
+
+.filter-btn:hover {
+  background: var(--bg);
+}
+
+.filter-btn.active {
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
