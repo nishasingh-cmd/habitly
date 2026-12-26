@@ -6,13 +6,16 @@
   <title>Habitly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
   <header>
     <h1>✅ Habitly</h1>
-    <p>Monday, 7 December</p>
+    <div class="header-right">
+      <p id="todayDate"></p>
+      <button id="themeToggle" class="theme-btn" onclick="toggleTheme()" aria-label="Switch to dark mode">🌙</button>
+    </div>
   </header>
 
   <main>
@@ -45,20 +48,20 @@
       <h2 class="title">Add a Habit</h2>
 
       <div class="emoji-row">
-        <button class="emoji-btn selected" onclick="pickEmoji(this)">💧</button>
-        <button class="emoji-btn" onclick="pickEmoji(this)">📚</button>
-        <button class="emoji-btn" onclick="pickEmoji(this)">🏃</button>
-        <button class="emoji-btn" onclick="pickEmoji(this)">🧘</button>
-        <button class="emoji-btn" onclick="pickEmoji(this)">😴</button>
-        <button class="emoji-btn" onclick="pickEmoji(this)">🍎</button>
+        <button class="emoji-btn selected" onclick="pickEmoji(this)" aria-label="Water emoji">💧</button>
+        <button class="emoji-btn" onclick="pickEmoji(this)" aria-label="Book emoji">📚</button>
+        <button class="emoji-btn" onclick="pickEmoji(this)" aria-label="Running emoji">🏃</button>
+        <button class="emoji-btn" onclick="pickEmoji(this)" aria-label="Meditation emoji">🧘</button>
+        <button class="emoji-btn" onclick="pickEmoji(this)" aria-label="Sleep emoji">😴</button>
+        <button class="emoji-btn" onclick="pickEmoji(this)" aria-label="Apple emoji">🍎</button>
       </div>
 
       <div class="add-row">
-        <input type="text" id="habitInput" placeholder="e.g. Drink Water">
+        <input type="text" id="habitInput" placeholder="e.g. Drink Water" aria-label="Habit name">
         <button onclick="addHabit()">Add</button>
       </div>
 
-      <p id="message" class="message"></p>
+      <p id="message" class="message" aria-live="polite"></p>
     </section>
 
     <section>
@@ -79,7 +82,7 @@
     <p>Built with the CodGen Frontend Internship | codgen.in</p>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 
 </body>
 </html>

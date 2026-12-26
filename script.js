@@ -7,8 +7,8 @@ let habits = [
 ];
 
 let selectedEmoji = "💧";
-
 let currentFilter = "all";
+let justToggledId = null;
 
 let backupQuotes = [
   { quote: "Small steps every day add up to big results.", author: "Unknown" },
@@ -16,9 +16,21 @@ let backupQuotes = [
   { quote: "Start where you are. Use what you have. Do what you can.", author: "Arthur Ashe" }
 ];
 
-function getToday() {
-  return new Date().toLocaleDateString("en-CA");
+function getDateString(daysAgo) {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return d.toLocaleDateString("en-CA");
 }
+
+function getToday() {
+  return getDateString(0);
+}
+
+function showTodayDate() {
+  let options = { weekday: "long", day: "numeric", month: "long" };
+  document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-GB", options);
+}
+
 
 function saveHabits() {
   try {
@@ -38,11 +50,7 @@ function loadHabits() {
     console.log("Could not load habits");
   }
 }
-function getDateString(daysAgo) {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return d.toLocaleDateString("en-CA");
-}
+
 
 function calculateStreak(completedDates) {
   let streak = 0;
@@ -70,6 +78,9 @@ function getDayPercent(date) {
 }
 
 function renderStats() {
+  let doneToday = habits.filter(habit => habit.completedDates.includes(getToday())).length;
+  document.getElementById("doneToday").textContent = doneToday + "/" + habits.length;
+
   let best = 0;
   habits.forEach(habit => {
     let streak = calculateStreak(habit.completedDates);
@@ -92,8 +103,14 @@ function renderStats() {
   document.getElementById("thisWeek").textContent = weekPercent + "%";
 }
 
+
 function renderChart() {
   let html = "";
+
+  let barClass = "bar grow";
+  if (justToggledId !== null) {
+    barClass = "bar";
+  }
 
   for (let i = 6; i >= 0; i--) {
     let d = new Date();
@@ -110,7 +127,7 @@ function renderChart() {
       <div class="bar-box ${todayClass}">
         <p class="bar-percent">${percent}%</p>
         <div class="bar-track">
-          <div class="bar" style="height: ${percent}%"></div>
+          <div class="${barClass}" style="height: ${percent}%"></div>
         </div>
         <p class="bar-label">${dayName}</p>
       </div>
@@ -119,6 +136,7 @@ function renderChart() {
 
   document.getElementById("chart").innerHTML = html;
 }
+
 
 function getFilteredHabits() {
   let today = getToday();
@@ -142,6 +160,7 @@ function setFilter(filter, button) {
   render();
 }
 
+
 function createHabitCard(habit) {
   let isDone = habit.completedDates.includes(getToday());
 
@@ -152,13 +171,26 @@ function createHabitCard(habit) {
     buttonClass = "done";
   }
 
+  let cardClass = "card fade-in";
+  if (justToggledId !== null) {
+    cardClass = "card";
+  }
+
+  let streakClass = "streak-number";
+  if (habit.id === justToggledId) {
+    streakClass = "streak-number bump";
+    if (isDone) {
+      buttonClass = buttonClass + " pop";
+    }
+  }
+
   return `
-    <div class="card">
+    <div class="${cardClass}">
       <p class="emoji">${habit.emoji}</p>
       <h3>${habit.name}</h3>
-      <p class="streak">🔥 ${calculateStreak(habit.completedDates)} days</p>
-      <button class="${buttonClass}" onclick="toggleHabit(${habit.id})">${buttonText}</button>
-      <button class="delete" onclick="deleteHabit(${habit.id})">Delete</button>
+      <p class="streak">🔥 <span class="${streakClass}">${calculateStreak(habit.completedDates)}</span> days</p>
+      <button class="${buttonClass}" onclick="toggleHabit(${habit.id})" aria-label="${buttonText}: ${habit.name}">${buttonText}</button>
+      <button class="delete" onclick="deleteHabit(${habit.id})" aria-label="Delete ${habit.name}">Delete</button>
     </div>
   `;
 }
@@ -175,12 +207,10 @@ function render() {
     box.innerHTML = shownHabits.map(createHabitCard).join("");
   }
 
-  let doneCount = habits.filter(habit => habit.completedDates.includes(getToday())).length;
-  document.getElementById("doneToday").textContent = doneCount + "/" + habits.length;
-
   renderStats();
   renderChart();
 }
+
 function pickEmoji(button) {
   selectedEmoji = button.textContent;
 
@@ -230,7 +260,9 @@ function toggleHabit(id) {
   }
 
   saveHabits();
+  justToggledId = id;
   render();
+  justToggledId = null;
 }
 
 function deleteHabit(id) {
@@ -238,6 +270,52 @@ function deleteHabit(id) {
     habits = habits.filter(habit => habit.id !== id);
     saveHabits();
     render();
+  }
+}
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+
+  let button = document.getElementById("themeToggle");
+  if (theme === "dark") {
+    button.textContent = "☀️";
+    button.setAttribute("aria-label", "Switch to light mode");
+  } else {
+    button.textContent = "🌙";
+    button.setAttribute("aria-label", "Switch to dark mode");
+  }
+}
+
+function loadTheme() {
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem("theme");
+  } catch (error) {
+    console.log("Could not load theme");
+  }
+
+  if (savedTheme) {
+    setTheme(savedTheme);
+  } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    setTheme("dark");
+  } else {
+    setTheme("light");
+  }
+}
+
+function toggleTheme() {
+  let newTheme = "dark";
+  if (document.documentElement.dataset.theme === "dark") {
+    newTheme = "light";
+  }
+
+  document.documentElement.classList.add("theme-fade");
+  setTheme(newTheme);
+
+  try {
+    localStorage.setItem("theme", newTheme);
+  } catch (error) {
+    console.log("Could not save theme");
   }
 }
 
@@ -255,12 +333,15 @@ async function loadQuote() {
     quoteText.textContent = `"${backup.quote}" — ${backup.author}`;
   }
 }
+
 document.getElementById("habitInput").addEventListener("keydown", function (event) {
   if (event.key === "Enter") {
     addHabit();
   }
 });
 
+loadTheme();
+showTodayDate();
 loadHabits();
 render();
 loadQuote();
